@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/health", "/api/auth/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/specializations").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
