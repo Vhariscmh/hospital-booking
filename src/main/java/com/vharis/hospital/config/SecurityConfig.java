@@ -34,6 +34,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/specializations").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
+                .requestMatchers(HttpMethod.POST, "/api/appointments").hasRole("PATIENT")
+                .requestMatchers(HttpMethod.GET, "/api/appointments/my").hasRole("PATIENT")
+                .requestMatchers(HttpMethod.PUT, "/api/appointments/*/cancel").hasRole("PATIENT")
+                .requestMatchers(HttpMethod.PUT, "/api/appointments/*/complete").hasRole("DOCTOR")
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
