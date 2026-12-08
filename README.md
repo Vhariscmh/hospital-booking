@@ -133,6 +133,7 @@ mvn spring-boot:run
 ```
 
 The API starts on `http://localhost:8080`. Check it with `http://localhost:8080/api/health`.
+Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`.
 
 ## Running the tests
 
@@ -167,7 +168,7 @@ db/schema.sql     MySQL schema
 
 ## Roadmap
 
-- [ ] Swagger / OpenAPI documentation
+- [x] Swagger / OpenAPI documentation
 - [ ] Docker Compose for the app and MySQL
 - [ ] GitHub Actions to run the tests on every push
 - [ ] Flyway database migrations
