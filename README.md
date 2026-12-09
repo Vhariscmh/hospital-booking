@@ -1,5 +1,7 @@
 # Hospital Booking API
 
+![CI](https://github.com/Vhariscmh/hospital-booking/actions/workflows/ci.yml/badge.svg)
+
 A REST API for finding doctors and booking appointments. Patients register, search doctors, view free time slots and book; doctors publish their availability and complete appointments; admins create doctor accounts.
 
 The main design point is **double-booking prevention**: two patients cannot book the same slot, even when their requests arrive at the same moment.
