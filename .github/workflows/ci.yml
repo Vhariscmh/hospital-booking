@@ -40,3 +40,26 @@ jobs:
           DB_USER: root
           DB_PASS: ci-only-password
         run: mvn -B -ntp clean verify
+
+      - name: Add coverage to the run summary
+        if: always()
+        run: |
+          CSV=target/site/jacoco/jacoco.csv
+          if [ -f "$CSV" ]; then
+            awk -F, 'NR>1 {im+=$4; ic+=$5; bm+=$6; bc+=$7}
+              END {
+                printf "## Test coverage (JaCoCo)\n\n| Metric | Coverage |\n|---|---|\n"
+                if (im+ic > 0) printf "| Instructions | %.1f%% |\n", 100*ic/(im+ic)
+                if (bm+bc > 0) printf "| Branches | %.1f%% |\n", 100*bc/(bm+bc)
+              }' "$CSV" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No JaCoCo report was generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: warn
