@@ -102,6 +102,7 @@ curl -X POST http://localhost:8080/api/appointments \
 - Java 21
 - Maven 3.9+
 - MySQL 8
+- Docker Desktop (for the Compose setup)
 
 ### 1. Create the databases
 
@@ -137,6 +138,23 @@ mvn spring-boot:run
 The API starts on `http://localhost:8080`. Check it with `http://localhost:8080/api/health`.
 Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`.
 
+### Run with Docker Compose
+
+Copy the example environment file and start the API and MySQL:
+
+```
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+The local API is available at `http://localhost:8080`; Swagger UI is at `http://localhost:8080/swagger-ui.html`.
+The database schema is initialized from `db/schema.sql`, and MySQL data is kept in a named volume.
+The values in `.env.example` are for local development only. Keep `.env` private and use separate credentials
+and a strong `JWT_SECRET` outside local development.
+If port 8080 is already in use, set `APP_PORT` in `.env` to another host port, such as `8081`.
+
+Stop the containers with `docker compose down`. The named database volume is preserved.
+
 ## Running the tests
 
 ```
@@ -166,13 +184,15 @@ src/main/java/com/vharis/hospital
 ├── security      JWT service and authentication filter
 └── service       Business logic
 db/schema.sql     MySQL schema
+Dockerfile        API container image
+docker-compose.yml API and MySQL services
 ```
 
 ## Roadmap
 
 - [x] Swagger / OpenAPI documentation
 - [ ] Docker Compose for the app and MySQL
-- [ ] GitHub Actions to run the tests on every push
+- [x] GitHub Actions to run the tests on every push
 - [ ] Flyway database migrations
 - [ ] Robot Framework API tests
 - [ ] Pagination on list endpoints
