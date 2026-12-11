@@ -18,7 +18,10 @@ The main design point is **double-booking prevention**: two patients cannot book
 | Framework | Spring Boot 3.5, Spring Web |
 | Security | Spring Security, JWT (stateless), BCrypt password hashing |
 | Persistence | Spring Data JPA (Hibernate), MySQL 8 |
-| Testing | JUnit 5, Mockito, Spring Boot Test (separate MySQL test database) |
+| Testing | JUnit 5, Mockito, Spring Boot Test (separate MySQL test database), Robot Framework API tests |
+| Coverage | JaCoCo |
+| CI | GitHub Actions (JUnit + Robot) |
+| Local services | Docker Compose |
 | Build | Maven |
 
 ## Features
@@ -155,6 +158,29 @@ If port 8080 is already in use, set `APP_PORT` in `.env` to another host port, s
 
 Stop the containers with `docker compose down`. The named database volume is preserved.
 
+## Running the Robot API tests
+
+Start the API and MySQL services:
+
+```powershell
+docker compose up -d --build
+```
+
+Copy the admin seed SQL into the MySQL container and run it:
+
+```powershell
+docker compose cp robot-tests/seed-admin.sql mysql:/tmp/seed-admin.sql
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/seed-admin.sql'
+```
+
+Run the Robot Framework suite using the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m robot --outputdir robot-tests\results robot-tests
+```
+
+Open `robot-tests\results\report.html` to view the test report.
+
 ## Running the tests
 
 ```
@@ -194,7 +220,7 @@ docker-compose.yml API and MySQL services
 - [ ] Docker Compose for the app and MySQL
 - [x] GitHub Actions to run the tests on every push
 - [ ] Flyway database migrations
-- [ ] Robot Framework API tests
+- [x] Robot Framework API tests
 - [ ] Pagination on list endpoints
 
 ## Author
