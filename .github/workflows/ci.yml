@@ -63,3 +63,65 @@ jobs:
           name: jacoco-report
           path: target/site/jacoco/
           if-no-files-found: warn
+
+  robot:
+    name: Robot API tests
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Create CI-only Compose environment
+        run: |
+          cat > .env <<EOF
+          MYSQL_DATABASE=hospital_db
+          DB_USER=hospital_app
+          DB_PASS=$(openssl rand -hex 24)
+          MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
+          JWT_SECRET=$(openssl rand -hex 32)
+          APP_PORT=8080
+          MYSQL_PORT=3307
+          EOF
+
+      - name: Start the API and database
+        run: docker compose up -d --build
+
+      - name: Wait for the API health endpoint
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8080/api/health >/dev/null; then
+              curl --fail --silent http://localhost:8080/api/health
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs app mysql
+          exit 1
+
+      - name: Seed the Robot admin account
+        run: docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < robot-tests/seed-admin.sql
+
+      - name: Install Robot Framework
+        run: python -m pip install robotframework robotframework-requests
+
+      - name: Run Robot API tests
+        run: python -m robot --outputdir robot-tests/results robot-tests
+
+      - name: Upload Robot test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-results
+          path: robot-tests/results/
+          if-no-files-found: warn
+
+      - name: Stop Compose services
+        if: always()
+        run: docker compose down
