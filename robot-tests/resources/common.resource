@@ -1,11 +1,14 @@
 *** Settings ***
 Library    Collections
+Library    DateTime
 Library    RequestsLibrary
 Library    String
 
 *** Variables ***
 ${BASE_URL}          %{BASE_URL=http://localhost:8080}
 ${TEST_PASSWORD}     Robot@1234
+${ADMIN_EMAIL}       admin@test.com
+${ADMIN_PASSWORD}    RobotAdmin@1234
 
 *** Keywords ***
 Create API Session
