@@ -10,6 +10,9 @@ The main design point is **double-booking prevention**: two patients cannot book
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8-blue)
 
+**Live demo:** [Swagger UI on Railway](https://hospital-booking-production-2497b454.up.railway.app/swagger-ui.html)
+(hosted on a Railway trial plan, so it may be offline when the trial ends)
+
 ## Tech stack
 
 | Area | Technology |
@@ -20,6 +23,7 @@ The main design point is **double-booking prevention**: two patients cannot book
 | Persistence | Spring Data JPA (Hibernate), MySQL 8 |
 | Testing | JUnit 5, Mockito, Spring Boot Test (separate MySQL test database) |
 | Build | Maven |
+| Deployment | Docker, Railway |
 
 ## Features
 
@@ -155,6 +159,20 @@ If port 8080 is already in use, set `APP_PORT` in `.env` to another host port, s
 
 Stop the containers with `docker compose down`. The named database volume is preserved.
 
+## Deployment (Railway)
+
+The API runs on Railway as a Docker service, connected to a Railway MySQL database in the same project. Set these variables on the API service:
+
+| Variable | Value |
+|---|---|
+| `SPRING_DATASOURCE_URL` | JDBC URL of the Railway MySQL service, for example `jdbc:mysql://<host>:<port>/<database>?useSSL=false&allowPublicKeyRetrieval=true` |
+| `DB_USER` | MySQL username |
+| `DB_PASS` | MySQL password |
+| `JWT_SECRET` | Random string of at least 32 characters (shorter keys are rejected at startup) |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `framework`, so Swagger UI builds `https` links behind Railway's proxy |
+
+Load the tables from `db/schema.sql` into the Railway database before the first start, then create the first admin account directly in the database (new registrations are always patients).
+
 ## Running the tests
 
 ```
@@ -191,8 +209,9 @@ docker-compose.yml API and MySQL services
 ## Roadmap
 
 - [x] Swagger / OpenAPI documentation
-- [ ] Docker Compose for the app and MySQL
+- [x] Docker Compose for the app and MySQL
 - [x] GitHub Actions to run the tests on every push
+- [x] Deployed on Railway
 - [ ] Flyway database migrations
 - [ ] Robot Framework API tests
 - [ ] Pagination on list endpoints
