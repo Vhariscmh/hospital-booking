@@ -22,6 +22,9 @@ The main design point is **double-booking prevention**: two patients cannot book
 | Security | Spring Security, JWT (stateless), BCrypt password hashing |
 | Persistence | Spring Data JPA (Hibernate), MySQL 8 |
 | Testing | JUnit 5, Mockito, Spring Boot Test (separate MySQL test database) |
+| API testing | Robot Framework |
+| Coverage | JaCoCo |
+| CI | GitHub Actions (JUnit + Robot) |
 | Build | Maven |
 | Deployment | Docker, Railway |
 
@@ -189,6 +192,29 @@ mvn clean test
 
 If `mvn` runs on a newer JDK than 21, set `JAVA_HOME` to a Java 21 installation first.
 
+## Running the Robot API tests
+
+Start the app and MySQL using the local Compose configuration:
+
+```bash
+docker compose up -d --build
+```
+
+Seed the Robot admin account into the **local Compose MySQL only**. Never run this seed against production or Railway:
+
+```bash
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < robot-tests/seed-admin.sql
+```
+
+Install the Robot Framework dependencies and run the API tests:
+
+```bash
+python -m pip install robotframework robotframework-requests
+python -m robot --outputdir robot-tests/results robot-tests
+```
+
+The HTML report is at `robot-tests/results/report.html`.
+
 ## Project structure
 
 ```
@@ -212,8 +238,8 @@ docker-compose.yml API and MySQL services
 - [x] Docker Compose for the app and MySQL
 - [x] GitHub Actions to run the tests on every push
 - [x] Deployed on Railway
+- [x] Robot Framework API tests
 - [ ] Flyway database migrations
-- [ ] Robot Framework API tests
 - [ ] Pagination on list endpoints
 
 ## Author
